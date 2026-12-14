@@ -820,7 +820,8 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border: 3px s
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .traffic-road-line, .traffic-vehicle, .traffic-exhaust i { animation: none; }
+  .traffic-road-line, .traffic-exhaust i { animation: none; }
+  .traffic-vehicle { animation: none; }
 }
 
 @media (max-width: 1060px) {
