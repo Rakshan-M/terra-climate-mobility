@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import {
-  ArrowDown, ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp,
+  ArrowDownRight, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, CircleHelp,
   Clock3, Compass, ExternalLink, Gauge, Globe2, Leaf, LocateFixed, Map as MapIcon, MapPin, Menu,
   Navigation, Route, Search, Sparkles, X, Zap,
 } from 'lucide-react';
@@ -35,17 +35,6 @@ function GlyphSwell() {
       event.currentTarget.style.setProperty('--pointer-y', `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
     }}>
       {glyphPattern.map((item, index) => <span key={index} style={{ '--glyph-delay': item.delay } as CSSProperties}>{item.char}</span>)}
-    </div>
-  );
-}
-
-function TrafficLane() {
-  return (
-    <div className="traffic-lane" aria-hidden="true">
-      <span className="traffic-track" />
-      <span className="traffic-car traffic-car-a"><i /><i /><b /><em /></span>
-      <span className="traffic-car traffic-car-b traffic-car-electric"><i /><i /><b /><em /></span>
-      <span className="traffic-car traffic-car-c"><i /><i /><b /><em /></span>
     </div>
   );
 }
@@ -294,8 +283,6 @@ function OverviewPage({
       scene.style.setProperty('--scroll-scale', `${1 + progress * .055}`);
       scene.style.setProperty('--scroll-rotate-x', `${8 - progress * 8}deg`);
       scene.style.setProperty('--scroll-rotate-y', `${-8 + progress * 8}deg`);
-      scene.style.setProperty('--scroll-word-lift', `${12 - progress * 28}px`);
-      scene.style.setProperty('--scroll-hint-opacity', `${.18 * (1 - progress * .62)}`);
     };
     window.addEventListener('scroll', updateProgress, { passive: true });
     updateProgress();
@@ -325,8 +312,6 @@ function OverviewPage({
           <div ref={sceneRef} className="hero-art" data-scene-mode={selectedMode} style={{ '--smoke-level': selectedMode === 'ev' ? 0 : Math.min(.32, (selectedEstimate.emissionsKg / Math.max(...estimates.map((item) => item.emissionsKg), 0.01)) * .3) } as CSSProperties}>
             <GlyphSwell />
             <div className="hero-art-vignette" />
-            <span className={`hero-scroll-watermark ${selectedMode === 'bus' ? 'is-visible' : ''}`} aria-hidden="true">SCROLL</span>
-            <TrafficLane />
             <div className="vehicle-stage">
               <button className="mode-arrow mode-arrow-left" onClick={() => onStepMode(-1)} aria-label={`Previous mode: ${modes[(modes.findIndex((item) => item.id === selectedMode) + modes.length - 1) % modes.length].name}`}><ChevronLeft size={20} /></button>
               <button className="vehicle-focus" onClick={onOpenImmersive} aria-label={`Open immersive ${selectedEstimate.mode.name} view`}>
@@ -338,7 +323,6 @@ function OverviewPage({
             <div className="hero-floating-note"><div className="spark-icon"><Sparkles size={14} /></div><div><strong>{selectedEstimate.mode.shortName} in focus</strong><span>{selectedEstimate.mode.category} · {formatMinutes(selectedEstimate.minutes)}</span></div></div>
             <div className="orbit-label orbit-label-a">−{chosenSavings}% <span>vs car</span></div>
             <div className="orbit-label orbit-label-b">{formatKg(selectedEstimate.emissionsKg)} <span>kg CO₂e</span></div>
-            {selectedMode === 'bus' && <div className="bus-scroll-cue"><ArrowDown size={13} /> Scroll for the footprint</div>}
           </div>
         </div>
       </section>
@@ -391,8 +375,71 @@ function OverviewPage({
         </div>
       </section>
 
+      <TrafficSection distance={distance} estimates={estimates} selectedMode={selectedMode} onSelect={setSelectedMode} />
+
       <div className="sample-output"><div className="sample-badge">DEMO INPUT → OUTPUT</div><p><strong>Input:</strong> {distance.toFixed(distance % 1 ? 1 : 0)} km journey · <strong>Output:</strong> car {formatKg(carEstimate.emissionsKg)} kg, bus {formatKg(estimates.find((item) => item.mode.id === 'bus')!.emissionsKg)} kg, metro {formatKg(metroEstimate.emissionsKg)} kg CO₂e per passenger.</p><span>Sample factors are shown for demonstration; actual emissions vary by vehicle, occupancy, electricity mix and route.</span></div>
     </div>
+  );
+}
+
+function TrafficSection({ distance, estimates, selectedMode, onSelect }: { distance: number; estimates: ModeEstimate[]; selectedMode: ModeId; onSelect: (mode: ModeId) => void }) {
+  const sceneModes: ModeId[] = ['car', 'bus', 'ev'];
+  const traffic = sceneModes.map((id, index) => ({
+    estimate: estimates.find((item) => item.mode.id === id)!,
+    start: `${index * 34 + 3}%`,
+    duration: `${22 + index * 3}s`,
+    delay: `${index * -7}s`,
+    lane: index,
+  }));
+  const maxEmission = Math.max(...traffic.map((item) => item.estimate.emissionsKg), 0.01);
+
+  return (
+    <section className="traffic-section" aria-label="Animated transport emissions comparison">
+      <div className="traffic-section-head">
+        <div>
+          <div className="eyebrow"><span className="eyebrow-dot" />IN MOTION · BENGALURU</div>
+          <h2>Every ride leaves a different trace.</h2>
+          <p>Compare the emissions behind a {distance.toFixed(distance % 1 ? 1 : 0)} km journey.</p>
+        </div>
+        <div className="traffic-live-label"><span /> LIVE COMPARISON</div>
+      </div>
+
+      <div className="traffic-road-scene" aria-label="Vehicles move across a road; fossil-fuel modes leave a faint exhaust trail">
+        <div className="traffic-cityline" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /></div>
+        <div className="traffic-road" aria-hidden="true"><span className="traffic-road-line" /></div>
+        {traffic.map(({ estimate, start, duration, delay, lane }) => {
+          const isElectric = estimate.mode.id === 'ev';
+          const smoke = isElectric ? 0 : .1 + (estimate.emissionsKg / maxEmission) * .42;
+          return (
+            <button
+              key={estimate.mode.id}
+              className={`traffic-vehicle ${isElectric ? 'traffic-vehicle-electric' : ''} ${selectedMode === estimate.mode.id ? 'traffic-vehicle-selected' : ''}`}
+              onClick={() => onSelect(estimate.mode.id)}
+              aria-label={`Select ${estimate.mode.name}, ${formatKg(estimate.emissionsKg)} kilograms of carbon dioxide equivalent`}
+              style={{ '--traffic-start': start, '--traffic-duration': duration, '--traffic-delay': delay, '--traffic-lane': lane, '--smoke-opacity': smoke } as CSSProperties}
+            >
+              <span className="traffic-exhaust" aria-hidden="true"><i /><i /><i /></span>
+              <span className="traffic-vehicle-art" aria-hidden="true"><VehicleScene mode={estimate.mode.id} /></span>
+              <span className="traffic-headlight" aria-hidden="true" />
+            </button>
+          );
+        })}
+        <span className="traffic-horizon-label">BENGALURU · SAMPLE EMISSIONS MODEL</span>
+      </div>
+
+      <div className="traffic-mode-legend">
+        {traffic.map(({ estimate }) => {
+          const isElectric = estimate.mode.id === 'ev';
+          return (
+            <button key={estimate.mode.id} className={`traffic-legend-item ${selectedMode === estimate.mode.id ? 'is-selected' : ''} ${isElectric ? 'is-electric' : ''}`} onClick={() => onSelect(estimate.mode.id)}>
+              <span className="traffic-legend-icon"><ModeGlyph mode={estimate.mode.id} size={16} /></span>
+              <span className="traffic-legend-copy"><strong>{estimate.mode.shortName}</strong><small>{isElectric ? 'No tailpipe exhaust' : 'Faint exhaust trail'}</small></span>
+              <span className="traffic-legend-emissions">{formatKg(estimate.emissionsKg)} <small>kg CO₂e</small></span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -562,11 +609,11 @@ function ImpactPage({ selected, setMode, car, distance, setDistance, estimates }
 function ImmersiveView({ mode, estimate, distance, onClose }: { mode: ModeId; estimate: ModeEstimate; distance: number; onClose: () => void }) {
   return (
     <div className="immersive-overlay" role="dialog" aria-modal="true" aria-label={`${estimate.mode.name} emissions detail`}>
-      <div className="immersive-backdrop"><GlyphSwell /><TrafficLane /></div>
+      <div className="immersive-backdrop"><GlyphSwell /></div>
       <button className="icon-button immersive-close" onClick={onClose} aria-label="Close immersive view"><X size={20} /></button>
       <div className="immersive-topline"><span className="hero-kicker"><span className="live-ring" /> IMMERSIVE MODE STUDY</span><span className="immersive-index">01 / 06</span></div>
       <div className="immersive-content"><div className="immersive-model"><VehicleScene mode={mode} /><div className="immersive-model-shadow" /></div><div className="immersive-info"><div className="eyebrow">{estimate.mode.category.toUpperCase()} · {distance.toFixed(1)} KM SAMPLE</div><h2>{estimate.mode.name}</h2><p>{estimate.mode.description}</p><div className="immersive-number"><strong>{formatKg(estimate.emissionsKg)}</strong><span>kg CO₂e<br />per passenger</span></div><div className="immersive-meta"><span><Clock3 size={15} /> {formatMinutes(estimate.minutes)} estimate</span><span><Gauge size={15} /> {formatRupees(estimate.fareInr)} sample fare</span></div><button className="outline-button" onClick={onClose}>Back to comparison <ArrowRight size={15} /></button></div></div>
-      <div className="immersive-bottom"><span>DEMO FACTORS · ROUTE AND OCCUPANCY CHANGE THE RESULT</span><span>SCROLL TO EXPLORE THE DATA BELOW</span></div>
+      <div className="immersive-bottom"><span>DEMO FACTORS · ROUTE AND OCCUPANCY CHANGE THE RESULT</span><span>CHOOSE A MODE TO EXPLORE</span></div>
     </div>
   );
 }
