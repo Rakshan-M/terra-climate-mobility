@@ -794,7 +794,7 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 10px; border: 3px s
 .traffic-legend-emissions { color: #465548; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .traffic-legend-item.is-electric .traffic-legend-emissions { color: #388850; }
 .traffic-legend-emissions small { display: block; margin-top: 2px; color: #98a298; font-size: 7px; font-weight: 500; text-align: right; }
-@keyframes traffic-drive { 0% { transform: translateX(0); } 88% { transform: translateX(150vw); } 89% { transform: translateX(-140%); } 100% { transform: translateX(0); } }
+@keyframes traffic-drive { 0%,100% { transform: translateX(0); } 50% { transform: translateX(6vw); } }
 @keyframes exhaust-drift { 0% { transform: translateX(0) scale(.7); opacity: var(--smoke-opacity); } 100% { transform: translateX(-27px) scale(1.45); opacity: 0; } }
 @keyframes road-drift { to { transform: translateX(-62px); } }
 
