@@ -1,0 +1,77 @@
+{
+  "defaultDistanceKm": 10,
+  "city": "Bengaluru",
+  "factorNote": "Demo factors in kg CO₂e per passenger-km. These are editable sample assumptions for a student prototype, not live operator or route-specific measurements.",
+  "modes": [
+    {
+      "id": "car",
+      "name": "Petrol car",
+      "shortName": "Car",
+      "category": "Road",
+      "emissionsKgPerPassengerKm": 0.192,
+      "speedKmh": 24,
+      "fareBaseInr": 38,
+      "farePerKmInr": 14,
+      "description": "A typical single-occupant petrol car. Sharing the ride lowers the estimate per person.",
+      "accent": "#f5a45d"
+    },
+    {
+      "id": "bus",
+      "name": "City bus",
+      "shortName": "Bus",
+      "category": "Shared road",
+      "emissionsKgPerPassengerKm": 0.075,
+      "speedKmh": 18,
+      "fareBaseInr": 5,
+      "farePerKmInr": 1.8,
+      "description": "Shared occupancy spreads vehicle emissions across more passengers.",
+      "accent": "#8cc6a1"
+    },
+    {
+      "id": "metro",
+      "name": "Namma Metro",
+      "shortName": "Metro",
+      "category": "Rail",
+      "emissionsKgPerPassengerKm": 0.035,
+      "speedKmh": 31,
+      "fareBaseInr": 10,
+      "farePerKmInr": 2.2,
+      "description": "A sample electric-rail factor. Actual results depend on grid mix and passenger load.",
+      "accent": "#79b4e2"
+    },
+    {
+      "id": "ev",
+      "name": "Electric car",
+      "shortName": "EV",
+      "category": "Electric",
+      "emissionsKgPerPassengerKm": 0.048,
+      "speedKmh": 24,
+      "fareBaseInr": 32,
+      "farePerKmInr": 8,
+      "description": "A grid-powered EV estimate for Bengaluru; electricity source changes the result.",
+      "accent": "#c2d975"
+    },
+    {
+      "id": "flight",
+      "name": "Domestic flight",
+      "shortName": "Flight",
+      "category": "Air",
+      "emissionsKgPerPassengerKm": 0.255,
+      "speedKmh": 650,
+      "fareBaseInr": 0,
+      "farePerKmInr": 8,
+      "description": "A comparison benchmark for longer journeys. Airport access and take-off effects are excluded.",
+      "accent": "#b39be6"
+    }
+  ],
+  "offsetModel": {
+    "treeUptakeKgOverTenYears": 60,
+    "treeUptakeNote": "Illustrative EPA U.S. urban-tree seedling estimate: about 0.060 metric tonnes CO₂ over ten years. Local species, growth, planting site and survival vary."
+  },
+  "rideProviders": [
+    { "id": "uber", "name": "Uber", "baseInr": 45, "perKmInr": 17, "url": "https://m.uber.com/" },
+    { "id": "rapido", "name": "Rapido", "baseInr": 25, "perKmInr": 12, "url": "https://www.rapido.bike/" },
+    { "id": "ola", "name": "Ola", "baseInr": 40, "perKmInr": 15, "url": "https://www.olacabs.com/" }
+  ],
+  "bengaluruEvNote": "Bengaluru has electric buses in its city fleet. This prototype does not connect to live bus positions, schedules or route availability."
+}
